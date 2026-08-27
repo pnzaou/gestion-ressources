@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.groupeisi</groupId>
+    <artifactId>gestion-ressources</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <name>Gestion des Ressources - Projet multi-modules</name>
+    <description>
+        Examen JEE : reprise du projet springmvc-jsp avec une persistance en base de donnees
+        (Hibernate + MySQL) partagee par les trois modules de la couche presentation
+        (ihm / api / webservices) autour de l entite ressource(id, nom, nature, etat).
+    </description>
+
+    <!--
+        ORDRE DES MODULES
+        Maven calcule lui meme l ordre de construction a partir des dependances
+        declarees entre modules (le "reactor"). L ordre ecrit ici n est donc
+        qu indicatif ; il suit volontairement le sens des couches :
+        common -> repository -> metier -> (ihm | api | webservices).
+    -->
+    <modules>
+        <module>common</module>
+        <module>repository</module>
+        <module>metier</module>
+        <module>ihm</module>
+        <module>api</module>
+        <module>webservices</module>
+    </modules>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <jdk.version>11</jdk.version>
+        <maven.compiler.source>11</maven.compiler.source>
+        <maven.compiler.target>11</maven.compiler.target>
+
+        <!-- Versions centralisees : un seul endroit a modifier pour tout le projet -->
+        <spring.version>5.2.22.RELEASE</spring.version>
+        <hibernate.version>5.6.15.Final</hibernate.version>
+        <mysql.version>8.0.33</mysql.version>
+        <servletapi.version>4.0.1</servletapi.version>
+        <jstl.version>1.2</jstl.version>
+        <tiles.version>3.0.8</tiles.version>
+        <slf4j.version>1.7.36</slf4j.version>
+        <logback.version>1.2.12</logback.version>
+        <resteasy.version>3.1.4.Final</resteasy.version>
+        <jaxws.version>2.3.5</jaxws.version>
+        <!--
+            Les API SOAP/XML sont prises dans leurs coordonnees "jakarta" 2.3.x,
+            qui utilisent ENCORE les paquets javax.* (la bascule vers jakarta.*
+            n a lieu qu en 3.0). Ce sont exactement les versions embarquees par
+            jaxws-rt 2.3.5 : on evite ainsi d avoir deux JAR differents
+            definissant les memes classes dans WEB-INF/lib.
+        -->
+        <jakarta.jws.version>2.1.0</jakarta.jws.version>
+        <jakarta.xml.bind.version>2.3.3</jakarta.xml.bind.version>
+        <jakarta.xml.ws.version>2.3.3</jakarta.xml.ws.version>
+        <junit.version>5.10.2</junit.version>
+
+        <maven.compiler.plugin.version>3.13.0</maven.compiler.plugin.version>
+        <maven.war.plugin.version>3.4.0</maven.war.plugin.version>
+    </properties>
+
+    <!--
+        dependencyManagement ne DECLARE aucune dependance : il fixe seulement
+        la version (et le scope) de celles que les modules enfants declareront.
+        Les enfants ecrivent donc groupId + artifactId sans version, ce qui
+        garantit qu il n existe qu UNE seule version de Spring, d Hibernate, etc.
+        dans tout le projet : plus de conflits de classes au deploiement.
+    -->
+    <dependencyManagement>
+        <dependencies>
+            <!-- ============ Modules internes ============ -->
+            <dependency>
+                <groupId>com.groupeisi</groupId>
+                <artifactId>common</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.groupeisi</groupId>
+                <artifactId>repository</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.groupeisi</groupId>
+                <artifactId>metier</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <!-- ============ Spring ============ -->
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-context</artifactId>
+                <version>${spring.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-webmvc</artifactId>
+                <version>${spring.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-test</artifactId>
+                <version>${spring.version}</version>
+                <scope>test</scope>
+            </dependency>
+
+            <!-- ============ Persistance ============ -->
+            <dependency>
+                <groupId>org.hibernate</groupId>
+                <artifactId>hibernate-core</artifactId>
+                <version>${hibernate.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>mysql</groupId>
+                <artifactId>mysql-connector-java</artifactId>
+                <version>${mysql.version}</version>
+            </dependency>
+
+            <!-- ============ Web / vue ============ -->
+            <dependency>
+                <groupId>javax.servlet</groupId>
+                <artifactId>javax.servlet-api</artifactId>
+                <version>${servletapi.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>javax.servlet</groupId>
+                <artifactId>jstl</artifactId>
+                <version>${jstl.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.tiles</groupId>
+                <artifactId>tiles-jsp</artifactId>
+                <version>${tiles.version}</version>
+            </dependency>
+
+            <!-- ============ Logs ============ -->
+            <dependency>
+                <groupId>org.slf4j</groupId>
+                <artifactId>slf4j-api</artifactId>
+                <version>${slf4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ch.qos.logback</groupId>
+                <artifactId>logback-classic</artifactId>
+                <version>${logback.version}</version>
+            </dependency>
+
+            <!-- ============ REST (module api) ============ -->
+            <dependency>
+                <groupId>org.jboss.resteasy</groupId>
+                <artifactId>resteasy-servlet-initializer</artifactId>
+                <version>${resteasy.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jboss.resteasy</groupId>
+                <artifactId>resteasy-jackson2-provider</artifactId>
+                <version>${resteasy.version}</version>
+            </dependency>
+
+            <!-- ============ SOAP (module webservices) ============ -->
+            <dependency>
+                <groupId>jakarta.jws</groupId>
+                <artifactId>jakarta.jws-api</artifactId>
+                <version>${jakarta.jws.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.sun.xml.ws</groupId>
+                <artifactId>jaxws-rt</artifactId>
+                <version>${jaxws.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>jakarta.xml.bind</groupId>
+                <artifactId>jakarta.xml.bind-api</artifactId>
+                <version>${jakarta.xml.bind.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>jakarta.xml.ws</groupId>
+                <artifactId>jakarta.xml.ws-api</artifactId>
+                <version>${jakarta.xml.ws.version}</version>
+            </dependency>
+
+            <!-- ============ Tests ============ -->
+            <dependency>
+                <groupId>org.junit.jupiter</groupId>
+                <artifactId>junit-jupiter</artifactId>
+                <version>${junit.version}</version>
+                <scope>test</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>${maven.compiler.plugin.version}</version>
+                    <configuration>
+                        <source>${jdk.version}</source>
+                        <target>${jdk.version}</target>
+                        <encoding>UTF-8</encoding>
+                    </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-war-plugin</artifactId>
+                    <version>${maven.war.plugin.version}</version>
+                    <configuration>
+                        <!-- Les modules web demarrent par Java Config : web.xml non obligatoire -->
+                        <failOnMissingWebXml>false</failOnMissingWebXml>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+
+</project>

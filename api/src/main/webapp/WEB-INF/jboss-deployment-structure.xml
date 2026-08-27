@@ -1,0 +1,22 @@
+<!--
+  Fichier utile UNIQUEMENT si l on deploie sur WildFly / JBoss.
+  Tomcat l ignore completement.
+
+  WildFly embarque sa propre version de RESTEasy et de l API JAX-RS. Sans ces
+  exclusions, deux versions differentes des memes classes se retrouveraient
+  chargees en meme temps, ce qui provoque des ClassCastException a l execution.
+  On demande donc au serveur de laisser la priorite aux JAR du .war.
+-->
+<jboss-deployment-structure>
+    <deployment>
+        <exclude-subsystems>
+            <subsystem name="resteasy"/>
+        </exclude-subsystems>
+        <exclusions>
+            <module name="javaee.api"/>
+            <module name="javax.ws.rs.api"/>
+            <module name="org.jboss.resteasy.resteasy-jaxrs"/>
+        </exclusions>
+        <local-last value="true"/>
+    </deployment>
+</jboss-deployment-structure>

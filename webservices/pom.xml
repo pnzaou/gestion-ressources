@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.groupeisi</groupId>
+        <artifactId>gestion-ressources</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>webservices</artifactId>
+    <packaging>war</packaging>
+    <name>webservices - service SOAP JAX-WS</name>
+
+    <dependencies>
+        <!--
+            La couche metier, partagee avec ihm et api.
+
+            EXCLUSION IMPORTANTE : Hibernate (tire par metier -> repository)
+            embarque org.glassfish.jaxb:jaxb-runtime 2.3.1, tandis que jaxws-rt
+            2.3.5 embarque com.sun.xml.bind:jaxb-impl 2.3.5. Ce sont DEUX
+            packagings du meme moteur JAXB : les garder tous les deux mettrait
+            les memes classes com.sun.xml.bind.* en double dans WEB-INF/lib,
+            en deux versions differentes, ce qui produit des NoSuchMethodError
+            imprevisibles au moment de serialiser une reponse SOAP.
+            On garde celui qu impose le runtime SOAP et on ecarte l autre.
+        -->
+        <dependency>
+            <groupId>com.groupeisi</groupId>
+            <artifactId>metier</artifactId>
+            <exclusions>
+                <!-- moteur JAXB : celui de jaxws-rt (jaxb-impl 2.3.5) fait foi -->
+                <exclusion>
+                    <groupId>org.glassfish.jaxb</groupId>
+                    <artifactId>jaxb-runtime</artifactId>
+                </exclusion>
+                <!-- API JAXB : celle de jakarta.xml.bind-api 2.3.3 fait foi -->
+                <exclusion>
+                    <groupId>javax.xml.bind</groupId>
+                    <artifactId>jaxb-api</artifactId>
+                </exclusion>
+                <!-- API Activation : celle de jakarta.activation-api 1.2.2 fait foi -->
+                <exclusion>
+                    <groupId>javax.activation</groupId>
+                    <artifactId>javax.activation-api</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.groupeisi</groupId>
+            <artifactId>common</artifactId>
+        </dependency>
+
+        <!--
+            Annotations JWS : @WebService, @WebMethod, @WebParam.
+            Elles ne font que DECRIRE le contrat, elles n executent rien.
+            Coordonnees "jakarta" en 2.1.0, qui contiennent encore les paquets
+            javax.jws.* : c est la version alignee sur jaxws-rt 2.3.5.
+        -->
+        <dependency>
+            <groupId>jakarta.jws</groupId>
+            <artifactId>jakarta.jws-api</artifactId>
+        </dependency>
+
+        <!--
+            Runtime JAX-WS (implementation de reference "Metro").
+            Il apporte WSServlet et WSServletContextListener, qui publient
+            l endpoint SOAP et generent le WSDL a la volee.
+            Version 2.3.x = paquets javax.* (et non jakarta.*) : indispensable
+            pour Tomcat 9.
+        -->
+        <dependency>
+            <groupId>com.sun.xml.ws</groupId>
+            <artifactId>jaxws-rt</artifactId>
+        </dependency>
+
+        <!-- API JAXB (paquets javax.xml.bind.*) : serialisation XML des DTO -->
+        <dependency>
+            <groupId>jakarta.xml.bind</groupId>
+            <artifactId>jakarta.xml.bind-api</artifactId>
+        </dependency>
+
+        <!-- API JAX-WS (paquets javax.xml.ws.*) : @RequestWrapper du SEI -->
+        <dependency>
+            <groupId>jakarta.xml.ws</groupId>
+            <artifactId>jakarta.xml.ws-api</artifactId>
+        </dependency>
+
+        <!-- Fournie par Tomcat -->
+        <dependency>
+            <groupId>javax.servlet</groupId>
+            <artifactId>javax.servlet-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>webservices</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -1,0 +1,127 @@
+# =====================================================================
+#  Requetes pretes a l emploi pour le module api.
+#
+#  Dans IntelliJ IDEA : cliquer sur la fleche verte a gauche de chaque
+#  bloc. En ligne de commande, les equivalents curl sont donnes en
+#  commentaire sous chaque requete.
+#
+#  Prerequis : le .war "api" est deploye sur Tomcat 9 (port 8080)
+#              et MySQL tourne avec la base gestion_ressources_db.
+# =====================================================================
+
+### 1. Lister toutes les ressources
+GET http://localhost:8080/api/rest/ressources
+Accept: application/json
+
+# curl http://localhost:8080/api/rest/ressources
+
+
+### 2. Rechercher (identifiant, nom ou nature)
+GET http://localhost:8080/api/rest/ressources?q=ecran
+Accept: application/json
+
+
+### 3. Filtrer les ressources disponibles
+GET http://localhost:8080/api/rest/ressources?etat=true
+Accept: application/json
+
+
+### 4. Filtrer par nature
+GET http://localhost:8080/api/rest/ressources?nature=Mobilier
+Accept: application/json
+
+
+### 5. Indicateurs du parc
+GET http://localhost:8080/api/rest/ressources/statistiques
+Accept: application/json
+
+
+### 6. Lire une ressource precise
+GET http://localhost:8080/api/rest/ressources/RES-001
+Accept: application/json
+
+
+### 7. Creer une ressource AVEC identifiant impose
+POST http://localhost:8080/api/rest/ressources
+Content-Type: application/json
+
+{
+  "id": "RES-100",
+  "nom": "Imprimante laser HP LaserJet Pro",
+  "nature": "Materiel informatique",
+  "etat": true
+}
+
+# Reponse attendue : 201 Created + en-tete Location
+
+
+### 8. Creer une ressource SANS identifiant (il est genere par le service)
+POST http://localhost:8080/api/rest/ressources
+Content-Type: application/json
+
+{
+  "nom": "Tableau blanc mobile",
+  "nature": "Mobilier",
+  "etat": true
+}
+
+# Reponse attendue : 201 Created, avec un id du type RES-4F2A19
+
+
+### 9. Modifier une ressource
+PUT http://localhost:8080/api/rest/ressources/RES-100
+Content-Type: application/json
+
+{
+  "nom": "Imprimante laser HP LaserJet Pro M404",
+  "nature": "Materiel informatique",
+  "etat": false
+}
+
+
+### 10. Basculer l etat (disponible <-> indisponible)
+PUT http://localhost:8080/api/rest/ressources/RES-100
+Accept: application/json
+
+### (variante dediee)
+PUT http://localhost:8080/api/rest/ressources/RES-100/etat
+Accept: application/json
+
+
+### 11. Supprimer une ressource
+DELETE http://localhost:8080/api/rest/ressources/RES-100
+
+# Reponse attendue : 204 No Content
+
+
+# =====================================================================
+#  CAS D ERREUR : verifier la traduction des exceptions metier
+# =====================================================================
+
+### 12. Identifiant inexistant -> 404 Not Found
+GET http://localhost:8080/api/rest/ressources/RES-INEXISTANT
+Accept: application/json
+
+
+### 13. Nom vide -> 400 Bad Request
+POST http://localhost:8080/api/rest/ressources
+Content-Type: application/json
+
+{
+  "nom": "",
+  "nature": "Mobilier",
+  "etat": true
+}
+
+
+### 14. Identifiant deja pris -> 409 Conflict
+#    (executer deux fois de suite)
+POST http://localhost:8080/api/rest/ressources
+Content-Type: application/json
+
+{
+  "id": "RES-001",
+  "nom": "Doublon volontaire",
+  "nature": "Mobilier",
+  "etat": true
+}

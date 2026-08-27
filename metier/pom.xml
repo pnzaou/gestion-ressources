@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.groupeisi</groupId>
+        <artifactId>gestion-ressources</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>metier</artifactId>
+    <name>metier - regles de gestion</name>
+
+    <dependencies>
+        <!-- Les DTO echanges avec la couche presentation -->
+        <dependency>
+            <groupId>com.groupeisi</groupId>
+            <artifactId>common</artifactId>
+        </dependency>
+
+        <!-- La couche de persistance : entites + DAO -->
+        <dependency>
+            <groupId>com.groupeisi</groupId>
+            <artifactId>repository</artifactId>
+        </dependency>
+
+        <!-- Conteneur d injection (@Service, @Autowired, AnnotationConfigApplicationContext) -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>metier</finalName>
+    </build>
+</project>

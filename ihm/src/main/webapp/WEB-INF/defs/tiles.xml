@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE tiles-definitions PUBLIC
+        "-//Apache Software Foundation//DTD Tiles Configuration 3.0//EN"
+        "http://tiles.apache.org/dtds/tiles-config_3_0.dtd">
+
+<!--
+  ====================================================================
+   FICHIER DE DEFINITIONS APACHE TILES 3
+  ====================================================================
+
+   Principe : une page n est plus un fichier JSP monolithique mais un
+   ASSEMBLAGE de fragments. On decrit ici le squelette (le "template")
+   et les morceaux qui viennent remplir chacune de ses regions.
+
+   1) La definition "baseLayout" declare le squelette et les regions
+      communes a toutes les pages : title, header, menu, body, footer.
+
+   2) Chaque page reelle HERITE de ce squelette avec extends="baseLayout"
+      et ne redefinit que ce qui change : le titre, le sous-titre et le
+      corps. Les regions non redefinies (header, menu, footer) sont
+      heritees telles quelles.
+
+   Resultat : le menu et le pied de page ne sont ecrits QU UNE SEULE FOIS
+   pour toute l application. C est tout l interet de Tiles.
+
+   Le nom de chaque definition correspond exactement a la chaine
+   retournee par le controleur : return "ressources"; -> definition
+   "ressources".
+-->
+<tiles-definitions>
+
+    <!-- ============ 1. LE SQUELETTE COMMUN ============ -->
+    <definition name="baseLayout" template="/WEB-INF/views/layouts/baseLayout.jsp">
+        <put-attribute name="title"     value="Gestion des ressources" type="string"/>
+        <put-attribute name="soustitre" value="" type="string"/>
+        <put-attribute name="header"    value="/WEB-INF/views/fragments/header.jsp"/>
+        <put-attribute name="menu"      value="/WEB-INF/views/fragments/menu.jsp"/>
+        <put-attribute name="body"      value=""/>
+        <put-attribute name="footer"    value="/WEB-INF/views/fragments/footer.jsp"/>
+    </definition>
+
+    <!-- ============ 2. LES PAGES DE L APPLICATION ============ -->
+
+    <!-- RessourceController.dashboard()  ->  return "dashboard"; -->
+    <definition name="dashboard" extends="baseLayout">
+        <put-attribute name="title"     value="Tableau de bord" type="string"/>
+        <put-attribute name="soustitre" value="Vue d ensemble du parc de ressources" type="string"/>
+        <put-attribute name="body"      value="/WEB-INF/views/pages/dashboard.jsp"/>
+    </definition>
+
+    <!-- RessourceController.liste()  ->  return "ressources"; -->
+    <definition name="ressources" extends="baseLayout">
+        <put-attribute name="title"     value="Inventaire" type="string"/>
+        <put-attribute name="soustitre" value="Toutes les ressources enregistrees en base" type="string"/>
+        <put-attribute name="body"      value="/WEB-INF/views/pages/ressources.jsp"/>
+    </definition>
+
+    <!-- nouveau() et modifier()  ->  return "ressourceForm"; -->
+    <definition name="ressourceForm" extends="baseLayout">
+        <put-attribute name="title"     value="Fiche ressource" type="string"/>
+        <put-attribute name="soustitre" value="Ajouter ou modifier une ressource" type="string"/>
+        <put-attribute name="body"      value="/WEB-INF/views/pages/form.jsp"/>
+    </definition>
+
+    <!-- Les @ExceptionHandler du controleur  ->  return "erreur"; -->
+    <definition name="erreur" extends="baseLayout">
+        <put-attribute name="title"     value="Erreur" type="string"/>
+        <put-attribute name="soustitre" value="L operation demandee n a pas abouti" type="string"/>
+        <put-attribute name="body"      value="/WEB-INF/views/pages/erreur.jsp"/>
+    </definition>
+
+</tiles-definitions>

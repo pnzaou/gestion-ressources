@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Descripteur du runtime JAX-WS (implementation de reference "Metro").
+
+  Il fait le lien entre :
+    - implementation : la classe Java qui execute le service ;
+    - url-pattern    : l URL a laquelle le service repond, la meme que celle
+                       declaree dans le <servlet-mapping> de web.xml.
+
+  Une fois deploye, le WSDL est genere automatiquement et consultable sur
+  http://localhost:8080/webservices/ressourceWebService?wsdl
+-->
+<endpoints xmlns="http://java.sun.com/xml/ns/jax-ws/ri/runtime" version="2.0">
+    <endpoint
+            name="RessourceWebService"
+            implementation="com.groupeisi.webservices.service.RessourceWebServiceImpl"
+            url-pattern="/ressourceWebService"/>
+</endpoints>

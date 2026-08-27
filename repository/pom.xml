@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.groupeisi</groupId>
+        <artifactId>gestion-ressources</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>repository</artifactId>
+    <name>repository - persistance Hibernate / MySQL</name>
+
+    <dependencies>
+        <!--
+            spring-context (et non spring-webmvc) : ce module n a besoin que du
+            conteneur d injection (@Repository, @Autowired). Lui donner
+            spring-webmvc ferait remonter la couche web jusque dans la
+            persistance, ce qui n a aucun sens.
+        -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
+        </dependency>
+
+        <!-- ORM : traduit les objets Java en lignes SQL et inversement -->
+        <dependency>
+            <groupId>org.hibernate</groupId>
+            <artifactId>hibernate-core</artifactId>
+        </dependency>
+
+        <!--
+            Pilote JDBC MySQL. Scope "runtime" : le code Java ne referme jamais
+            explicitement une classe du pilote (c est Hibernate qui le charge
+            par son nom), il n est donc necessaire qu a l execution.
+        -->
+        <dependency>
+            <groupId>mysql</groupId>
+            <artifactId>mysql-connector-java</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- Facade de journalisation ; l implementation (logback) est fournie par les .war -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>repository</finalName>
+    </build>
+</project>

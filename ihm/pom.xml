@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.groupeisi</groupId>
+        <artifactId>gestion-ressources</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>ihm</artifactId>
+    <packaging>war</packaging>
+    <name>ihm - interface web Spring MVC / JSP / JSTL / Tiles</name>
+
+    <dependencies>
+        <!--
+            metier tire common et repository par TRANSITIVITE : le .war
+            contiendra donc bien les 3 jars dans son WEB-INF/lib.
+            On declare quand meme common explicitement, car le code de ce
+            module importe directement com.groupeisi.common.dto.Ressource
+            (regle "declarez ce que vous utilisez").
+        -->
+        <dependency>
+            <groupId>com.groupeisi</groupId>
+            <artifactId>metier</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.groupeisi</groupId>
+            <artifactId>common</artifactId>
+        </dependency>
+
+        <!-- Le coeur : DispatcherServlet, @Controller, view resolvers -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-webmvc</artifactId>
+        </dependency>
+
+        <!--
+            API Servlet : deja fournie par Tomcat, donc scope "provided".
+            Elle ne doit PAS se retrouver dans WEB-INF/lib, sinon conflit de
+            chargement de classes avec celle du serveur.
+        -->
+        <dependency>
+            <groupId>javax.servlet</groupId>
+            <artifactId>javax.servlet-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!--
+            JSTL : sans cette dependance, les balises c:forEach, c:if,
+            fmt:formatNumber sont affichees telles quelles dans le HTML.
+        -->
+        <dependency>
+            <groupId>javax.servlet</groupId>
+            <artifactId>jstl</artifactId>
+        </dependency>
+
+        <!-- Apache Tiles 3 : assemblage des pages a partir de fragments -->
+        <dependency>
+            <groupId>org.apache.tiles</groupId>
+            <artifactId>tiles-jsp</artifactId>
+        </dependency>
+
+        <!-- Journalisation : facade + implementation -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+        </dependency>
+
+        <!-- Tests -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <!-- Nom du .war produit : c est aussi le contexte de deploiement (/ihm) -->
+        <finalName>ihm</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

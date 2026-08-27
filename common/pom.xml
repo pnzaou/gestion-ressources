@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.groupeisi</groupId>
+        <artifactId>gestion-ressources</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>common</artifactId>
+    <name>common - objets de transfert partages</name>
+
+    <!--
+        AUCUNE DEPENDANCE.
+        C est volontaire : common est le module le plus bas de la pile, celui
+        que tous les autres importent. S il dependait de Spring ou d Hibernate,
+        ces bibliotheques remonteraient partout par transitivite et le DTO
+        cesserait d etre un simple objet Java.
+    -->
+
+    <build>
+        <finalName>common</finalName>
+    </build>
+</project>
